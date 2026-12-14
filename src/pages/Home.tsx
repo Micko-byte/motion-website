@@ -57,20 +57,31 @@ export function Home() {
     <>
       {/* HERO */}
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero__ambient" aria-hidden="true" />
-        <p className="hero__vertical" aria-hidden="true">
-          CREATORS / BRANDS / CULTURE
-        </p>
+        <div className="hero__media">
+          <img
+            src={photoUrl(PHOTOS.heroWide, 1920)}
+            srcSet={[900, 1400, 1920, 2600].map((w) => `${photoUrl(PHOTOS.heroWide, w)} ${w}w`).join(', ')}
+            sizes="100vw"
+            alt={PHOTOS.heroWide.alt}
+            fetchPriority="high"
+            loading="eager"
+          />
+        </div>
+        <div className="hero__veil" aria-hidden="true" />
         <div className="hero__inner">
-          <p className="eyebrow eyebrow--light">THE AFRICAN CREATOR NETWORK</p>
           <p className="launch-badge">
             <span className="launch-badge__dot" aria-hidden="true" />
             LAUNCHING SOON
           </p>
-          <h1 id="hero-title" className="hero__title">
-            Welcome to
-            <br />
-            Motion
+          <h1 id="hero-title" className="hero__title" aria-label="Welcome to Motion">
+            <span className="line" aria-hidden="true">
+              <span>Welcome to</span>
+            </span>
+            <span className="line" aria-hidden="true">
+              <span>
+                <em>Motion</em>
+              </span>
+            </span>
           </h1>
           <p className="hero__lede">
             Where the people shaping culture meet the brands ready to move with them. A creator network for African creators, built for
@@ -85,17 +96,34 @@ export function Home() {
             </Link>
           </div>
         </div>
-        <ul className="hero__cards" aria-label="Featured photographs">
-          {HERO.map(({ p, label, n }, i) => (
-            <li key={p.id} className={`hero-card hero-card--${i}`}>
-              <figure>
-                <img src={photoUrl(p, 640, 760)} alt={p.alt} width={320} height={380} loading="eager" fetchPriority={i < 2 ? 'high' : 'auto'} />
+        <div className="hero__foot">
+          <span className="eyebrow eyebrow--light">THE AFRICAN CREATOR NETWORK</span>
+          <Credit p={PHOTOS.heroWide} light />
+        </div>
+      </section>
+
+      {/* FACES */}
+      <section className="faces" aria-labelledby="faces-title">
+        <div className="faces__text">
+          <p className="eyebrow">THE NETWORK / 00</p>
+          <h2 id="faces-title" className="display">
+            Faces in <em>motion.</em>
+          </h2>
+          <p className="muted">Creators, stylists and storytellers. The people audiences already trust, finally in one place.</p>
+        </div>
+        <ul className="faces__grid">
+          {HERO.map(({ p, label, n }) => (
+            <li key={p.id}>
+              <figure className="faces__fig">
+                <div className="faces__img">
+                  <img src={photoUrl(p, 720, 900)} alt={p.alt} width={360} height={450} loading="lazy" />
+                </div>
                 <figcaption>
-                  <span>{label}</span>
-                  <span>{n} / 03</span>
+                  <span className="eyebrow">{label}</span>
+                  <span className="eyebrow">{n} / 03</span>
                 </figcaption>
               </figure>
-              <Credit p={p} light />
+              <Credit p={p} />
             </li>
           ))}
         </ul>
@@ -106,7 +134,7 @@ export function Home() {
         <div className="section__head">
           <p className="eyebrow">THE MOTION EDIT / 01</p>
           <h2 id="campaigns-title" className="display">
-            Campaigns in motion.
+            Campaigns in <em>motion.</em>
           </h2>
           <p className="muted section__aside">Editorial showcases of the work the network is built for: honest, creator-led and made for the feed.</p>
         </div>
@@ -133,7 +161,7 @@ export function Home() {
         <div className="section__head">
           <p className="eyebrow">FIND YOUR FREQUENCY / 02</p>
           <h2 id="categories-title" className="display">
-            Every voice has a lane.
+            Every voice has a <em>lane.</em>
           </h2>
           <p className="muted section__aside">Four sectors, each with its own page of products worth knowing. Select one to open it.</p>
         </div>
@@ -161,7 +189,7 @@ export function Home() {
           <p className="eyebrow">CREATOR FIRST / 03</p>
           <h2 id="split-title" className="display">
             Style with a<br />
-            point of view.
+            point of <em>view.</em>
           </h2>
           <p className="muted">
             Motion connects marketers and storytellers with the brands that fit their voice. Build a profile, publish your work, and let
@@ -184,7 +212,7 @@ export function Home() {
         <div className="section__head">
           <p className="eyebrow">THE MOTION EDIT / 04</p>
           <h2 id="products-title" className="display">
-            Products to know.
+            Products to <em>know.</em>
           </h2>
           <p className="muted section__aside">One pick from each category. Every product links to the brand’s own store.</p>
         </div>
@@ -215,7 +243,7 @@ export function Home() {
         <div className="section__head">
           <p className="eyebrow">BRAND HIGHLIGHTS / 05</p>
           <h2 id="brands-title" className="display">
-            In good company.
+            In good <em>company.</em>
           </h2>
           <p className="muted section__aside">Independent labels featured across our category edits. Featured for reference; not paid placements.</p>
         </div>
@@ -233,7 +261,7 @@ export function Home() {
         <div className="cta__inner glass">
           <p className="eyebrow">JOIN US / 06</p>
           <h2 id="cta-title" className="display">
-            Move with us.
+            Move with <em>us.</em>
           </h2>
           <p>Partners and distributors can join the launch waitlist. Marketers can sign up and start publishing today.</p>
           <div className="hero__ctas">

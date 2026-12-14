@@ -22,6 +22,16 @@ export function CategoryPage() {
   return (
     <article className="category">
       <header className="category__hero">
+        <div className="category__media">
+          <img
+            src={photoUrl(cat.photo, 1920, 1100)}
+            srcSet={[900, 1400, 1920].map((w) => `${photoUrl(cat.photo, w, Math.round(w * 0.6))} ${w}w`).join(', ')}
+            sizes="100vw"
+            alt={cat.photo.alt}
+            fetchPriority="high"
+          />
+        </div>
+        <div className="hero__veil" aria-hidden="true" />
         <div className="category__intro">
           <nav aria-label="Breadcrumb" className="crumbs">
             <Link to="/">MOTION</Link>
@@ -30,18 +40,19 @@ export function CategoryPage() {
             <span aria-hidden="true">/</span>
             <span aria-current="page">{cat.sector.toUpperCase()}</span>
           </nav>
-          <p className="eyebrow">{cat.kicker}</p>
-          <h1 className="display display--xl">{cat.title}</h1>
-          <p className="category__headline">{cat.headline}</p>
+          <p className="eyebrow eyebrow--light">{cat.kicker}</p>
+          <h1 className="hero__title category__title" aria-label={cat.title}>
+            <span className="line" aria-hidden="true">
+              <span>{cat.title}</span>
+            </span>
+          </h1>
+          <p className="category__headline">
+            <em>{cat.headline}</em>
+          </p>
         </div>
-        <figure className="category__media">
-          <img src={photoUrl(cat.photo, 1200, 900)} alt={cat.photo.alt} width={600} height={450} />
-          <figcaption>
-            <a className="credit" href={creditUrl(cat.photo)} target="_blank" rel="noopener noreferrer">
-              PHOTO @{cat.photo.handle} / UNSPLASH<span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </figcaption>
-        </figure>
+        <a className="credit credit--light category__credit" href={creditUrl(cat.photo)} target="_blank" rel="noopener noreferrer">
+          PHOTO @{cat.photo.handle} / UNSPLASH<span className="sr-only"> (opens in a new tab)</span>
+        </a>
       </header>
 
       <section className="category__overview" aria-labelledby="overview-title">
@@ -59,7 +70,7 @@ export function CategoryPage() {
         <div className="section__head">
           <p className="eyebrow">SIX PRODUCTS / {cat.title.toUpperCase()}</p>
           <h2 id="picks-title" className="display">
-            Products to know.
+            Products to <em>know.</em>
           </h2>
           <p className="muted section__aside">Product photos and links come from each brand’s official store. Links open in a new tab.</p>
         </div>

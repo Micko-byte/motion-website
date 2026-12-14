@@ -17,6 +17,11 @@ export const creditUrl = (p: Photo) =>
   `https://unsplash.com/@${p.handle}?utm_source=motion&utm_medium=referral`;
 
 export const PHOTOS = {
+  heroWide: {
+    id: '1767396857204-3b077ff8db1f',
+    alt: 'A young Black woman smiling softly outdoors, resting her chin on her hand beside a sunlit white wall and trees',
+    handle: 'fotografiaeditorial',
+  },
   heroAfro: {
     id: '1632765854612-9b02b6ec2b15',
     alt: 'Portrait of a Black woman with a full afro in a black top, looking directly at the camera against a soft grey backdrop',

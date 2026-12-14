@@ -6,6 +6,9 @@ import { CATEGORIES } from '../data/categories';
 import { useStore } from '../state/store';
 import { PHOTOS, creditUrl } from '../data/photos';
 
+const REVEAL =
+  '.section__head, .faces__text, .faces__img, .campaign__media, .campaign__body, .cat-card__media, .split__media, .split__text, .product__media, .product__body, .category__overview, .brand-list, .next-cat, .cta__inner';
+
 type UI = { openMenu: (focusJoin?: boolean) => void; openWaitlist: (role: WaitlistRole) => void };
 const UICtx = createContext<UI | null>(null);
 export const useUI = () => useContext(UICtx)!;
@@ -39,7 +42,34 @@ export function Layout() {
     window.scrollTo({ top: 0 });
   }, [location.pathname, location.hash]);
 
-  const dark = location.pathname === '/';
+  const dark = location.pathname === '/' || location.pathname.startsWith('/category/');
+
+  // Editorial scroll reveals: images wipe open, text rises, once per element.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('js-reveal');
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        }),
+      // threshold 0: Chrome folds a target's own clip-path into its ratio, so a fully
+      // clipped (unrevealed) image always reports 0 and a higher threshold never fires.
+      { rootMargin: '0px 0px -10% 0px', threshold: 0 },
+    );
+    const t = window.setTimeout(() => {
+      document.querySelectorAll(REVEAL).forEach((el) => {
+        if (!el.classList.contains('is-in')) io.observe(el);
+      });
+    }, 30);
+    return () => {
+      window.clearTimeout(t);
+      io.disconnect();
+    };
+  }, [location.pathname]);
 
   return (
     <UICtx.Provider value={{ openMenu, openWaitlist }}>
