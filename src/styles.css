@@ -2781,3 +2781,18 @@ h3 em,
 .faces__img {
   overflow: hidden;
 }
+
+/* sign-out confirmation */
+.modal--confirm {
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}

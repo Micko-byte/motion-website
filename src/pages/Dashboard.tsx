@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { initials, relativeTime, sanitizePhone, useStore, type MarketerProfile, type Post, type Socials } from '../state/store';
 import { CATEGORIES } from '../data/categories';
+import { useDialog } from '../components/useDialog';
 
 type View = 'feed' | 'profile' | 'network';
 
@@ -33,6 +34,7 @@ export function Dashboard() {
   const [view, setView] = useState<View>('feed');
   const navigate = useNavigate();
   const mainRef = useRef<HTMLDivElement>(null);
+  const [confirmOut, setConfirmOut] = useState(false);
 
   useEffect(() => {
     document.title = 'Marketer dashboard | Motion';
@@ -46,11 +48,11 @@ export function Dashboard() {
     if (window.innerWidth < 900) mainRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // An on-page confirmation rather than window.confirm(), which embedded browsers and previews often block.
   const doSignOut = () => {
-    if (window.confirm('Sign out and reset? This clears your marketer profile and posts from this browser and restarts onboarding.')) {
-      signOut();
-      navigate('/join/marketer');
-    }
+    setConfirmOut(false);
+    signOut();
+    navigate('/join/marketer');
   };
 
   const myImages = posts.filter((p) => p.mine && p.image).slice(0, 4);
@@ -70,7 +72,7 @@ export function Dashboard() {
               </li>
             ))}
             <li>
-              <button type="button" className="dash__tab dash__tab--out" onClick={doSignOut}>
+              <button type="button" className="dash__tab dash__tab--out" onClick={() => setConfirmOut(true)}>
                 SIGN OUT
               </button>
             </li>
@@ -78,6 +80,8 @@ export function Dashboard() {
         </nav>
         <p className="small muted dash__nav-note">SIGN OUT also resets your saved profile and posts so you can restart onboarding.</p>
       </aside>
+
+      {confirmOut && <ConfirmSignOut onConfirm={doSignOut} onCancel={() => setConfirmOut(false)} />}
 
       <div className="dash__main" ref={mainRef} tabIndex={-1} aria-label={`${view} view`}>
         <MediaSlots images={myImages} />
@@ -254,20 +258,41 @@ function PostCard({ post }: { post: Post }) {
   const [shareNote, setShareNote] = useState('');
 
   async function onShare() {
-    const text = `${post.authorName} (@${post.username}) on Motion: ${post.text}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Motion post', text, url: window.location.origin });
-        setShareNote('Shared');
-      } else {
-        await navigator.clipboard.writeText(text);
-        setShareNote('Copied to clipboard');
-      }
+    const text = `${post.authorName} (@${post.username}) on Motion: ${post.text}\n${window.location.origin}`;
+    const done = (note: string) => {
       share(post.id);
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setShareNote('Could not share');
+      setShareNote(note);
+      window.setTimeout(() => setShareNote(''), 2400);
+    };
+    // 1. The device's own share sheet (phones, some desktops). If the visitor cancels, stop there.
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Motion post', text });
+        return done('Shared');
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+        // Share sheet unavailable or refused here: fall through to copying.
+      }
     }
-    window.setTimeout(() => setShareNote(''), 2400);
+    // 2. The clipboard API.
+    try {
+      await navigator.clipboard.writeText(text);
+      return done('Copied to clipboard');
+    } catch {
+      // Blocked (no focus, permissions): try the older copy route.
+    }
+    // 3. Copy from a hidden text box, which works in browsers that block the clipboard API.
+    const box = document.createElement('textarea');
+    box.value = text;
+    box.setAttribute('readonly', '');
+    box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    if (ok) return done('Copied to clipboard');
+    setShareNote('Copy failed. Select the post text to copy it.');
+    window.setTimeout(() => setShareNote(''), 3200);
   }
 
   return (
@@ -423,5 +448,32 @@ function NetworkPanel({ detailed }: { detailed?: boolean }) {
         </>
       )}
     </section>
+  );
+}
+
+function ConfirmSignOut({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(true, onCancel, ref);
+  return (
+    <div className="modal-root">
+      <div className="backdrop" onClick={onCancel} />
+      <div className="modal glass modal--confirm" role="alertdialog" aria-modal="true" aria-labelledby="so-title" aria-describedby="so-body" ref={ref}>
+        <p className="eyebrow">MOTION / SIGN OUT</p>
+        <h2 id="so-title" className="modal__title">
+          Sign out and <em>reset?</em>
+        </h2>
+        <p id="so-body" className="modal__body">
+          This clears your marketer profile and posts from this browser and restarts onboarding. It cannot be undone.
+        </p>
+        <div className="modal__actions">
+          <button type="button" className="btn btn--ghost" onClick={onCancel} data-autofocus>
+            CANCEL
+          </button>
+          <button type="button" className="btn btn--ink" onClick={onConfirm}>
+            YES, SIGN OUT
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
