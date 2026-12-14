@@ -3,6 +3,7 @@ import { PHOTOS, photoUrl, creditUrl, type Photo } from '../data/photos';
 import { CATEGORIES } from '../data/categories';
 import { useUI, ExternalLink } from '../components/Layout';
 import { useStore } from '../state/store';
+import { Words, Ticker, SpinBadge, RotatingWord, Drift, TONES } from '../components/Kinetic';
 
 function Credit({ p, light }: { p: Photo; light?: boolean }) {
   return (
@@ -42,6 +43,14 @@ const CAMPAIGNS = [
   },
 ];
 
+const HERO_WORDS = [
+  { text: 'Motion', tone: 'white' },
+  { text: 'creators', tone: 'saffron' },
+  { text: 'culture', tone: 'terracotta' },
+];
+
+const CITIES = ['Lagos', 'Nairobi', 'Accra', 'Johannesburg', 'Kigali', 'Dakar', 'Cairo', 'Addis Ababa', 'Kampala', 'Casablanca'];
+
 const BRANDS = [
   'Pattern Beauty', 'Mielle', 'UOMA Beauty', 'Bread Beauty Supply', 'Alaffia', 'The Lip Bar',
   'Thebe Magugu', 'MaXhosa Africa', 'Andrea Iyamah', 'lemlem', 'Christie Brown', 'Orange Culture',
@@ -79,7 +88,7 @@ export function Home() {
             </span>
             <span className="line" aria-hidden="true">
               <span>
-                <em>Motion</em>
+                <RotatingWord words={HERO_WORDS} />
               </span>
             </span>
           </h1>
@@ -96,18 +105,22 @@ export function Home() {
             </Link>
           </div>
         </div>
+        <SpinBadge text="JOIN THE NETWORK · LAUNCHING SOON · " label="Join the network" onClick={() => openMenu(true)} />
         <div className="hero__foot">
           <span className="eyebrow eyebrow--light">THE AFRICAN CREATOR NETWORK</span>
           <Credit p={PHOTOS.heroWide} light />
         </div>
       </section>
 
+      <Ticker tone="saffron" items={CITIES} />
+
       {/* FACES */}
       <section className="faces" aria-labelledby="faces-title">
+        <Drift variant="warm" />
         <div className="faces__text">
           <p className="eyebrow">THE NETWORK / 00</p>
           <h2 id="faces-title" className="display">
-            Faces in <em>motion.</em>
+            <Words text="Faces in" accent="motion." />
           </h2>
           <p className="muted">Creators, stylists and storytellers. The people audiences already trust, finally in one place.</p>
         </div>
@@ -134,7 +147,7 @@ export function Home() {
         <div className="section__head">
           <p className="eyebrow">THE MOTION EDIT / 01</p>
           <h2 id="campaigns-title" className="display">
-            Campaigns in <em>motion.</em>
+            <Words text="Campaigns in" accent="motion." />
           </h2>
           <p className="muted section__aside">Editorial showcases of the work the network is built for: honest, creator-led and made for the feed.</p>
         </div>
@@ -161,14 +174,14 @@ export function Home() {
         <div className="section__head">
           <p className="eyebrow">FIND YOUR FREQUENCY / 02</p>
           <h2 id="categories-title" className="display">
-            Every voice has a <em>lane.</em>
+            <Words text="Every voice has a" accent="lane." />
           </h2>
           <p className="muted section__aside">Four sectors, each with its own page of products worth knowing. Select one to open it.</p>
         </div>
         <ul className="cat-grid">
           {CATEGORIES.map((c, i) => (
             <li key={c.slug}>
-              <Link to={`/category/${c.slug}`} className="cat-card">
+              <Link to={`/category/${c.slug}`} className="cat-card" data-tone={TONES[c.slug]}>
                 <span className="cat-card__media">
                   <img src={photoUrl(c.photo, 700, 820)} alt={c.photo.alt} loading="lazy" width={350} height={410} />
                 </span>
@@ -183,13 +196,14 @@ export function Home() {
         </ul>
       </section>
 
+      <Ticker tone="indigo" reverse items={CATEGORIES.map((c) => c.title)} speed={30} />
+
       {/* EDITORIAL SPLIT */}
       <section className="split" aria-labelledby="split-title">
         <div className="split__text">
           <p className="eyebrow">CREATOR FIRST / 03</p>
           <h2 id="split-title" className="display">
-            Style with a<br />
-            point of <em>view.</em>
+            <Words text="Style with a point of" accent="view." breakBefore={3} />
           </h2>
           <p className="muted">
             Motion connects marketers and storytellers with the brands that fit their voice. Build a profile, publish your work, and let
@@ -212,7 +226,7 @@ export function Home() {
         <div className="section__head">
           <p className="eyebrow">THE MOTION EDIT / 04</p>
           <h2 id="products-title" className="display">
-            Products to <em>know.</em>
+            <Words text="Products to" accent="know." />
           </h2>
           <p className="muted section__aside">One pick from each category. Every product links to the brand’s own store.</p>
         </div>
@@ -243,7 +257,7 @@ export function Home() {
         <div className="section__head">
           <p className="eyebrow">BRAND HIGHLIGHTS / 05</p>
           <h2 id="brands-title" className="display">
-            In good <em>company.</em>
+            <Words text="In good" accent="company." />
           </h2>
           <p className="muted section__aside">Independent labels featured across our category edits. Featured for reference; not paid placements.</p>
         </div>
@@ -254,14 +268,17 @@ export function Home() {
         </ul>
       </section>
 
+      <Ticker tone="terracotta" items={['Partner', 'Distributor', 'Marketer', 'Creator', 'Brand']} speed={34} />
+
       {/* CTA */}
       <section className="cta" aria-labelledby="cta-title">
         <img className="cta__bg" src={photoUrl(PHOTOS.fieldWoman, 1800, 900)} alt={PHOTOS.fieldWoman.alt} loading="lazy" />
         <div className="cta__veil" aria-hidden="true" />
+        <Drift variant="cool" />
         <div className="cta__inner glass">
           <p className="eyebrow">JOIN US / 06</p>
           <h2 id="cta-title" className="display">
-            Move with <em>us.</em>
+            <Words text="Move with" accent="us." />
           </h2>
           <p>Partners and distributors can join the launch waitlist. Marketers can sign up and start publishing today.</p>
           <div className="hero__ctas">

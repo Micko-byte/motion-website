@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { CATEGORIES, getCategory } from '../data/categories';
 import { creditUrl, photoUrl } from '../data/photos';
 import { ExternalLink } from '../components/Layout';
+import { Words, Ticker, TONES } from '../components/Kinetic';
 
 export function CategoryPage() {
   const { slug } = useParams();
@@ -20,7 +21,7 @@ export function CategoryPage() {
   const next = CATEGORIES[(idx + 1) % CATEGORIES.length]!;
 
   return (
-    <article className="category">
+    <article className="category" data-tone={TONES[cat.slug]}>
       <header className="category__hero">
         <div className="category__media">
           <img
@@ -55,6 +56,8 @@ export function CategoryPage() {
         </a>
       </header>
 
+      <Ticker tone={TONES[cat.slug]!} items={[...new Set(cat.products.map((p) => p.brand))]} speed={32} />
+
       <section className="category__overview" aria-labelledby="overview-title">
         <h2 id="overview-title" className="eyebrow">
           SECTOR OVERVIEW / {cat.sector.toUpperCase()}
@@ -70,7 +73,7 @@ export function CategoryPage() {
         <div className="section__head">
           <p className="eyebrow">SIX PRODUCTS / {cat.title.toUpperCase()}</p>
           <h2 id="picks-title" className="display">
-            Products to <em>know.</em>
+            <Words text="Products to" accent="know." />
           </h2>
           <p className="muted section__aside">Product photos and links come from each brand’s official store. Links open in a new tab.</p>
         </div>
@@ -96,7 +99,7 @@ export function CategoryPage() {
 
       <nav className="next-cat" aria-label="Other categories">
         <p className="eyebrow">NEXT CATEGORY</p>
-        <Link to={`/category/${next.slug}`} className="next-cat__link">
+        <Link to={`/category/${next.slug}`} className="next-cat__link" data-tone={TONES[next.slug]}>
           {next.title} <span className="muted">/ {next.sector}</span>
         </Link>
         <ul className="next-cat__all">

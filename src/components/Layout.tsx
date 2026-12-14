@@ -4,6 +4,7 @@ import { useDialog } from './useDialog';
 import { WaitlistModal, type WaitlistRole } from './WaitlistModal';
 import { CATEGORIES } from '../data/categories';
 import { useStore } from '../state/store';
+import { FillWord, reduced, useScrollLean } from './Kinetic';
 import { PHOTOS, creditUrl } from '../data/photos';
 
 const REVEAL =
@@ -43,10 +44,11 @@ export function Layout() {
   }, [location.pathname, location.hash]);
 
   const dark = location.pathname === '/' || location.pathname.startsWith('/category/');
+  useScrollLean();
 
   // Editorial scroll reveals: images wipe open, text rises, once per element.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    if (reduced() || !('IntersectionObserver' in window)) return;
     document.documentElement.classList.add('js-reveal');
     const io = new IntersectionObserver(
       (entries) =>
@@ -251,6 +253,7 @@ function Footer() {
           ))}
         </ul>
       </details>
+      <FillWord text="MOTION" />
       <p className="site-footer__base small muted">© {new Date().getFullYear()} Motion. Built for what moves next.</p>
     </footer>
   );
